@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشغل مباريات ناشئي الزمالك</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .back-btn {
+            display: inline-block;
+            background-color: #333;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 1px solid #444;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background-color: #f00;
+            border-color: #f00;
+        }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            border: 2px solid #333;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        h2 {
+            margin-top: 20px;
+            font-size: 22px;
+            border-right: 4px solid #f00;
+            padding-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- زر العودة للرئيسية -->
+        <a href="index.html" class="back-btn">⬅️ العودة للمباريات</a>
+
+        <!-- مشغل الفيديو المضمن -->
+        <div class="video-wrapper">
+            <iframe id="youtubePlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <!-- عنوان الفيديو -->
+        <h2 id="videoTitle">جاري تحميل عنوان المباراة...</h2>
+    </div>
+
+    <script>
+        // دالة لقراءة البيانات المرسلة في الرابط (الـ ID والعنوان)
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        const videoId = getQueryParam('v');
+        const title = getQueryParam('title');
+
+        if (videoId) {
+            // تضمين الفيديو في المشغل
+            document.getElementById('youtubePlayer').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+            // عرض العنوان
+            document.getElementById('videoTitle').textContent = title ? decodeURIComponent(title) : "مباراة ناشئين";
+        } else {
+            document.getElementById('videoTitle').textContent = "خطأ: لم يتم العثور على الفيديو!";
+        }
+    </script>
+</body>
+</html>

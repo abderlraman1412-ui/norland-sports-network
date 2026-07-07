@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "serrve.js", 
+      "use": "@vercel/node"
+    },
+    {
+      "src": "index.htm",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/matches",
+      "dest": "serrve.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "index.htm"
+    }
+  ]
+}

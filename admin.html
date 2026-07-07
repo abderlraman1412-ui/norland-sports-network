@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم إدارة منصة الناشئين</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+        }
+        .login-box, .admin-box {
+            background: #252525;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            margin: 50px auto;
+            border: 2px solid #f00;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h2 { text-align: center; color: #f00; margin-top: 0; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            background: #333;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #f00;
+            color: white;
+            border: none;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #b20710; }
+        .match-list-item {
+            background: #333;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-btn {
+            background: none;
+            border: 1px solid #ff4d4d;
+            color: #ff4d4d;
+            padding: 5px 10px;
+            width: auto;
+            font-size: 12px;
+        }
+        .delete-btn:hover { background: #ff4d4d; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <!-- أولاً: نموذج تسجيل دخول الأدمن -->
+    <div class="login-box" id="loginBox">
+        <h2>🔐 تسجيل دخول الإدارة</h2>
+        <label>أدخل كلمة مرور الأدمن السريّة:</label>
+        <input type="password" id="adminPassword" placeholder="••••••••">
+        <button onclick="checkPassword()">دخول اللوحة</button>
+    </div>
+
+    <!-- ثانياً: لوحة التحكم المخصصة لإضافة الماتشات (مخفية في البداية) -->
+    <div class="admin-box" id="adminBox" style="display: none;">
+        <h2>⚽ لوحة تحكم ناشئي الزمالك</h2>
+        
+        <label>عنوان المباراة أو الملخص:</label>
+        <input type="text" id="matchTitle" placeholder="مثال: مباراة الزمالك والأهلي ناشئين مواليد 2005">
+        
+        <label>رابط الفيديو من يوتيوب:</label>
+        <input type="text" id="matchUrl" placeholder="https://www.youtube.com/watch?v=...">
+        
+        <button onclick="addMatch()">تضمين ونشر الفيديو في الموقع فوراً 🚀</button>
+
+        <hr style="border-color: #444; margin: 30px 0 20px 0;">
+        <h3>المباريات المنشورة حالياً بموقعك:</h3>
+        <div id="currentMatchesList"></div>
+    </div>
+
+    <script>
+        let matches = JSON.parse(localStorage.getItem('zamalek_matches')) || [];
+
+        function checkPassword() {
+            const pass = document.getElementById('adminPassword').value;
+            if (pass === "113425") { 
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('adminBox').style.display = 'block';
+                renderAdminList();
+            } else {
+                alert("الباسورد خطأ! حاول مجدداً.");
+            }
+        }
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function addMatch() {
+            const title = document.getElementById('matchTitle').value;
+            const url = document.getElementById('matchUrl').value;
+            const videoId = extractVideoId(url);
+
+            if (!title || !videoId) {
+                alert("يرجى التأكد من كتابة العنوان ووضع رابط يوتيوب صحيح!");
+                return;
+            }
+
+            matches.unshift({ title: title, videoId: videoId });
+            localStorage.setItem('zamalek_matches', JSON.stringify(matches));
+
+            document.getElementById('matchTitle').value = '';
+            document.getElementById('matchUrl').value = '';
+            
+            renderAdminList();
+            alert("تم التضمين والنشر في صفحة المستخدمين بنجاح!");
+        }
+
+        function deleteMatch(index) {
+            if (confirm("هل تريد حذف هذا الفيديو من الموقع؟")) {
+                matches.splice(index, 1);
+                localStorage.setItem('zamalek_matches', JSON.stringify(matches));
+                renderAdminList();
+            }
+        }
+
+        function renderAdminList() {
+            const listContainer = document.getElementById('currentMatchesList');
+            if (matches.length === 0) {
+                listContainer.innerHTML = '<p style="color: #aaa; font-size: 14px;">لا توجد مباريات منشورة حالياً.</p>';
+                return;
+            }
+            listContainer.innerHTML = '';
+            matches.forEach((match, index) => {
+                listContainer.innerHTML += `
+                    <div class="match-list-item">
+                        <span>⚽ ${match.title}</span>
+                        <button class="delete-btn" onclick="deleteMatch(${index})">حذف</button>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

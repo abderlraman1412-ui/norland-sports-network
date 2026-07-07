@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSN</title>
+    <link rel="icon" href="1.jpg">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: center; /* لتوسيط العنصر بالعرض */
+            align-items: center;
+            flex-direction: column; /* لتكديس العناصر رأسياً */ 
+            margin-bottom: 30px;
+            border-bottom: 3px solid #f00; 
+            padding-bottom: 15px;
+            gap: 30px;
+        }
+        a{
+            text-align: left;
+            color: red;
+            font-size: 22px;
+            text-decoration: none;
+        }
+        a span{
+            color:rgba(0, 140, 255, 0.836) ;
+            font-size: 18px;
+            
+        }
+        .icon{
+            height: 200px;
+            width: 200px;
+            border-radius: 50%;
+        }
+    
+        h1 { 
+            margin: 0; 
+            color: #fff;
+            width: 390px;
+            text-align: center;
+            align-items: center;
+            box-shadow: 
+                0 0 10px #00f7ff,       /* توهج داخلي خفيف أبيض */
+                0 0 20px #00f7ff6e,    /* توهج متوسط باللون الأساسي */
+                0 0 40px #00f7ff;    /* توهج خارجي عريض بلون أغمق قليلاً */             
+        }
+        h1 .no{
+            color: rgba(255, 217, 0, 0.555);
+        }
+        h1 .s{
+            color: rgba(255, 217, 0, 0.76);
+        }
+        h1 .ne{
+            color: rgba(255, 217, 0, 0.555);
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* تعديل الكارت ليصبح كأنه زر قابل للضغط */
+        .video-card {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+            border: 1px solid #333;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+        .video-card:hover {
+            transform: scale(1.02);
+            border-color: #f00;
+        }
+        .thumbnail-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+        }
+        /* إظهار صورة غلاف الفيديو بدلاً من المشغل المكسور في الرئيسية */
+        .thumbnail-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* أيقونة تشغيل فوق الغلاف */
+        .play-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+        .video-card:hover .play-overlay {
+            opacity: 1;
+            font-size: 60px;
+        }
+        .video-info { padding: 15px; }
+        .video-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="admin.html">صاحب الموقع: <span>أحمد طه الدكروري</span></a>
+        <a href="admin.html">برمجة وانشاء: <span> عبدالرحمن سيد ابوبكر</span></a>
+        <img src="1.jpg" class="icon">
+        <h1 class="name"><span class="no">Norland</span> <span class="s">Sports</span> <span class="ne">Network</span></h1>
+    </header>
+
+    <div class="video-grid" id="videosContainer">
+        <p style="text-align: center; grid-column: 1/-1; color: #aaa;">ننتظر إضافة المباريات الجديدة من قِبل إدارة المنصة قريباً!</p>
+    </div>
+
+    <script>
+        function displayVideos() {
+            const matches = JSON.parse(localStorage.getItem('zamalek_matches')) || [];
+            const container = document.getElementById('videosContainer');
+            
+            if (matches.length === 0) {
+                container.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: #aaa;">ننتظر إضافة المباريات الجديدة من قِبل إدارة المنصة قريباً!</p>';
+                return;
+            }
+
+            container.innerHTML = ''; 
+
+            matches.forEach(match => {
+                // استخدام الصورة المصغرة الرسمية للفيديو من يوتيوب لزيادة الاحترافية وسرعة الموقع
+                const thumbnailUrl = `https://img.youtube.com/vi/${match.videoId}/mqdefault.jpg`;
+                // رابط الانتقال لصفحة البلاير مع تمرير البيانات
+                // تأكد أن الامتداد مكتوب هكذا بـ html
+                const playerUrl = `player.html?v=${match.videoId}&title=${encodeURIComponent(match.title)}`;
+                const cardHtml = `
+                    <a href="${playerUrl}" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="${thumbnailUrl}" alt="${match.title}">
+                            <div class="play-overlay">▶️</div>
+                        </div>
+                        <div class="video-info">
+                            <p class="video-title">${match.title}</p>
+                        </div>
+                    </a>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        displayVideos();
+    </script>
+</body>
+</html>
